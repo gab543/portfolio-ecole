@@ -16,5 +16,4 @@ export const heroContent = {
   continuation: 'Possibilité de poursuivre en alternance',
   primaryAction: { label: 'Découvrir mes projets', href: '#projets' },
   secondaryAction: { label: 'Me contacter', href: '#contact' },
-  // TODO: Replace provisional copy with API-managed hero content.
 } as const;

@@ -6,6 +6,8 @@
     "dev": "concurrently -k -n web,api \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "vite web --config web/vite.config.ts --host 0.0.0.0",
     "dev:api": "node --env-file-if-exists=.env --import tsx --watch server/src/local.ts",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx server/src/scripts/migrate.ts",
+    "admin:create": "node --env-file-if-exists=.env --import tsx server/src/scripts/create-admin.ts",
     "build": "vite build web --config web/vite.config.ts",
     "typecheck": "tsc --noEmit -p web/tsconfig.json && tsc --noEmit -p server/tsconfig.json"
   },
@@ -13,11 +15,13 @@
     "@fontsource-variable/caveat": "^5.3.0",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@gsap/react": "^2.1.2",
+    "@vercel/blob": "^2.9.0",
     "express": "^5.3.0",
     "gsap": "^3.15.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-scroll-horizontal": "file:vendor/react-scroll-horizontal"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",

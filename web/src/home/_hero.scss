@@ -1,5 +1,7 @@
 .hero {
   position: relative;
+  width: 100%;
+  min-width: 0;
   display: flex;
   min-height: 100svh;
   flex-direction: column;
@@ -74,13 +76,21 @@
   .hero-title {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
     margin: 0 0 0 -0.055em;
     color: var(--paper);
     font-size: clamp(25px, 7.9vw, 58px);
     font-weight: 700;
     letter-spacing: -0.075em;
     line-height: 0.91;
-    text-wrap: balance;
+    text-wrap: nowrap;
+
+    span {
+      display: block;
+      max-width: 100%;
+      white-space: nowrap;
+    }
 
     span:last-child {
       color: #b8b4a7;
@@ -224,7 +234,7 @@
     }
 
     .hero-title {
-      font-size: clamp(58px, 8.6vw, 124px);
+      font-size: clamp(50px, 7.5vw, 124px);
       line-height: 0.84;
     }
 

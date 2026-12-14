@@ -35,13 +35,13 @@
 
   .story-track {
     display: flex;
-    width: 400%;
+    width: 400vw;
     height: 100%;
   }
 
   .story-panel {
-    flex: 0 0 25%;
-    width: 25%;
+    flex: 0 0 100vw;
+    width: 100vw;
   }
 
   .placeholder-section {

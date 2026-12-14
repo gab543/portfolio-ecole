@@ -1,76 +1,41 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import HorizontalScroll from 'react-scroll-horizontal';
+import type HorizontalScrollComponent from 'react-scroll-horizontal';
 import './styles/_story.scss';
+import { Hero } from './home/hero';
+import { Profile } from './home/Profile';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const panelCount = 4;
-const motionTiming = {
-  compression: 0.42,
-  crossing: 0.1,
-  overshoot: 0.06,
-  settle: 0.14,
-  lateral: 2.8,
-} as const;
+type HorizontalScrollController = {
+  setState: (state: { animValues: number }) => void;
+};
 
+const panelLabels = ['accueil', 'profil', 'projets', 'contact'];
 
 export function App() {
-  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const appRef = useRef<HTMLElement | null>(null);
+  const horizontalScrollRef = useRef<HorizontalScrollComponent | null>(null);
+  const [horizontalEnabled, setHorizontalEnabled] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 700px) and (prefers-reduced-motion: no-preference)');
+    const updateLayout = () => setHorizontalEnabled(mediaQuery.matches);
+    updateLayout();
+    mediaQuery.addEventListener('change', updateLayout);
+    return () => mediaQuery.removeEventListener('change', updateLayout);
+  }, []);
 
   useGSAP(() => {
+    if (horizontalEnabled) return;
+
     const media = gsap.matchMedia();
-
-    media.add('(min-width: 700px) and (prefers-reduced-motion: no-preference)', () => {
-      const title = gsap.utils.toArray<HTMLElement>('.hero-title', viewportRef.current)[0];
-      const track = gsap.utils.toArray<HTMLElement>('.story-track', viewportRef.current)[0];
-
-      const timeline = gsap.timeline({
-        scrollTrigger: {
-          id: 'portfolio-lateral',
-          trigger: viewportRef.current,
-          start: 'top top',
-          end: () => `+=${Math.round(window.innerHeight * 3.6)}`,
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      timeline
-        .to(title, {
-          xPercent: -5,
-          scaleX: 0.79,
-          scaleY: 0.94,
-          transformOrigin: 'right center',
-          duration: motionTiming.compression,
-          ease: 'none',
-        })
-        .to(title, {
-          xPercent: 6,
-          scaleX: 0.94,
-          duration: motionTiming.crossing,
-          ease: 'none',
-        })
-        .to(title, { xPercent: 9, duration: motionTiming.overshoot, ease: 'none' })
-        .to(title, { xPercent: 6, duration: motionTiming.settle, ease: 'none' })
-        .addLabel('accueil', 0)
-        .addLabel('lateralStart')
-        .to(track, {
-          xPercent: -100 * (panelCount - 1) / panelCount,
-          duration: motionTiming.lateral,
-          ease: 'none',
-        }, 'lateralStart')
-        .addLabel('profil', `lateralStart+=${motionTiming.lateral / 3}`)
-        .addLabel('projets', `lateralStart+=${motionTiming.lateral * 2 / 3}`)
-        .addLabel('contact');
-    }, viewportRef);
-
     media.add('(max-width: 699px) and (prefers-reduced-motion: no-preference)', () => {
-      const title = gsap.utils.toArray<HTMLElement>('.hero-title', viewportRef.current)[0];
-      const hero = gsap.utils.toArray<HTMLElement>('.hero', viewportRef.current)[0];
+      const title = gsap.utils.toArray<HTMLElement>('.hero-title', appRef.current)[0];
+      const hero = gsap.utils.toArray<HTMLElement>('.hero', appRef.current)[0];
 
       gsap.timeline({
         scrollTrigger: {
@@ -84,26 +49,39 @@ export function App() {
         .to(title, { xPercent: 2, scaleX: 0.98, duration: 0.25, ease: 'none' })
         .to(title, { xPercent: 3, duration: 0.06, ease: 'none' })
         .to(title, { xPercent: 2, duration: 0.14, ease: 'none' });
-    }, viewportRef);
+    }, appRef);
 
     return () => media.revert();
-  }, { scope: viewportRef });
+  }, { scope: appRef, dependencies: [horizontalEnabled], revertOnUpdate: true });
+
+  function navigateToPanel(href: string) {
+    const panelIndex = panelLabels.indexOf(href.slice(1));
+    if (panelIndex < 0 || !horizontalScrollRef.current) return;
+    const controller = horizontalScrollRef.current as unknown as HorizontalScrollController;
+    controller.setState({ animValues: -window.innerWidth * panelIndex });
+  }
+
+  const panels = [
+    <Hero key="accueil" onPanelNavigate={horizontalEnabled ? navigateToPanel : undefined} />,
+    <Profile key="profil" />,
+    <section className="placeholder-section story-panel" id="projets" aria-label="Projets" key="projets"><p>Projets</p></section>,
+    <section className="placeholder-section story-panel" id="contact" aria-label="Contact" key="contact"><p>Contact</p></section>,
+  ];
 
   return (
-    <main>
-      <div ref={viewportRef} className="story-viewport">
-        <div className="story-track">
-          <section className="placeholder-section story-panel" id="profil" aria-label="Profil">
-            <p>Profil</p>
-          </section>
-          <section className="placeholder-section story-panel" id="projets" aria-label="Projets">
-            <p>Projets</p>
-          </section>
-          <section className="placeholder-section story-panel" id="contact" aria-label="Contact">
-            <p>Contact</p>
-          </section>
-        </div>
-      </div>
+    <main ref={appRef}>
+      {horizontalEnabled ? (
+        <HorizontalScroll
+          ref={horizontalScrollRef}
+          className="story-viewport"
+          style={{ width: '100vw', height: '100svh' }}
+          reverseScroll
+        >
+          {[<div className="story-track" key="panels">{panels}</div>]}
+        </HorizontalScroll>
+      ) : (
+        <div className="story-mobile">{panels}</div>
+      )}
     </main>
   );
 }
